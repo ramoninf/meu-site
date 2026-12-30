@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="3975.png">
+    <title>RamonInfTec | Blog & Vídeos de Tecnologia</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-C2RRG5QLRV"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-C2RRG5QLRV');
+    </script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkbg: '#090d16',
+                        cardbg: '#111827',
+                        neoncyan: '#00f0ff',
+                        neonblue: '#0077ff',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #090d16;
+            color: #f1f5f9;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00f0ff;
+        }
+        .glow-effect {
+            box-shadow: 0 0 36px rgba(0, 240, 255, 0.14);
+        }
+        .neon-border {
+            border-color: rgba(0, 240, 255, 0.25);
+        }
+        .neon-border:focus-within, .neon-border:hover {
+            border-color: rgba(0, 240, 255, 0.6);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#00f0ff] selection:text-black">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+    <!-- Header / Navbar -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-darkbg/90 border-b border-slate-800">
+        <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+            <!-- Logo & Reset Home -->
+            <a href="index.html" onclick="resetHome(event)" class="flex items-center space-x-2.5 group shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#00f0ff] to-[#0077ff] flex items-center justify-center shadow-lg shadow-[#00f0ff]/20 group-hover:scale-105 transition-transform">
+                    <i class="fa-solid fa-terminal text-black font-extrabold text-lg"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-bold tracking-tight bg-gradient-to-r from-[#00f0ff] to-[#0077ff] bg-clip-text text-transparent">RamonInfTec</span>
+                    <span class="block text-[10px] text-[#00f0ff]/80 tracking-widest uppercase font-mono">Tech Blog & Feed</span>
+                </div>
+            </a>
+
+            <!-- Search Bar (Desktop & Tablet) -->
+            <div class="hidden md:flex items-center relative flex-1 max-w-sm">
+                <i class="fa-solid fa-search absolute left-3 text-slate-400 text-sm"></i>
+                <input type="text" id="searchInput" placeholder="Pesquisar vídeos... (atalho: /)"
+                    class="w-full bg-slate-900/90 text-slate-200 pl-9 pr-9 py-2 rounded-xl text-sm border border-slate-700/80 focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff] transition-all">
+                <button type="button" id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 text-slate-400 hover:text-white text-xs" title="Limpar busca">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Navigation Controls -->
+            <div class="flex items-center space-x-2 shrink-0">
+                <button type="button" id="favFilterBtn" onclick="toggleFavOnly()" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:text-red-400 hover:border-red-500/50 text-xs font-medium transition-colors flex items-center gap-1.5" title="Mostrar apenas favoritos">
+                    <i class="fa-regular fa-heart text-xs"></i>
+                    <span class="hidden sm:inline">Favoritos</span>
+                    <span id="favBadge" class="px-1.5 py-0.5 rounded-full bg-slate-800 text-[#00f0ff] font-mono text-[10px]">0</span>
+                </button>
+                <a href="index.html" onclick="resetHome(event)" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:text-[#00f0ff] hover:border-[#00f0ff]/50 text-xs font-medium transition-colors flex items-center gap-1.5" title="Voltar ao Início">
+                    <i class="fa-solid fa-house text-xs"></i>
+                    <span class="hidden sm:inline">Início</span>
+                </a>
+                <a href="https://www.youtube.com/@ramoninftec" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-red-400 hover:border-red-500/50 transition-colors" title="Canal YouTube">
+                    <i class="fa-brands fa-youtube"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Mobile Search Bar -->
+        <div class="md:hidden px-4 pb-3">
+            <div class="relative w-full">
+                <i class="fa-solid fa-search absolute left-3 top-2.5 text-slate-400 text-sm"></i>
+                <input type="text" id="searchMobileInput" placeholder="Pesquisar vídeos..."
+                    class="w-full bg-slate-900/90 text-slate-200 pl-9 pr-4 py-2 rounded-xl text-sm border border-slate-700/80 focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff] transition-all">
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content: Single Column Feed -->
+    <main class="flex-grow max-w-2xl w-full mx-auto px-4 py-8" id="feed">
+
+        <!-- Welcome Hero Section -->
+        <section class="mb-6 p-6 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900/90 to-blue-950/40 border neon-border glow-effect relative overflow-hidden">
+            <div class="absolute -right-10 -bottom-10 w-44 h-44 bg-[#00f0ff]/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#00f0ff]/10 border border-[#00f0ff]/30 text-[#00f0ff] text-[11px] font-mono">
+                    <i class="fa-solid fa-bolt"></i> Feed Atualizado • 6 Vídeos
+                </span>
+                <div class="flex items-center gap-2 text-[11px]">
+                    <button type="button" onclick="exportLocalData()" class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700 text-slate-300 hover:border-[#00f0ff] hover:text-[#00f0ff] transition-colors">
+                        <i class="fa-solid fa-download mr-1"></i>Exportar
+                    </button>
+                    <label class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700 text-slate-300 hover:border-[#00f0ff] hover:text-[#00f0ff] transition-colors cursor-pointer">
+                        <i class="fa-solid fa-upload mr-1"></i>Importar
+                        <input type="file" accept="application/json" onchange="importLocalData(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-2">
+                Bem-vindo ao <span class="bg-gradient-to-r from-[#00f0ff] to-[#0077ff] bg-clip-text text-transparent">RamonInfTec</span>
+            </h1>
+            <p class="text-slate-400 text-sm leading-relaxed">
+                Conteúdos selecionados sobre infraestrutura de TI, manutenção preventiva, desenvolvimento de software, suporte empresarial e monetização de projetos.
+            </p>
+        </section>
+
+        <!-- Category Chips & Sort Bar -->
+        <section class="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div id="categoryBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <button type="button" data-category="all" onclick="setCategory('all', this)" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#00f0ff] text-black shrink-0 transition-all">Todos</button>
+                <button type="button" data-category="Hardware & Manutenção" onclick="setCategory('Hardware & Manutenção', this)" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-[#00f0ff]/50 shrink-0 transition-all">Hardware & Manutenção</button>
+                <button type="button" data-category="Arquitetura" onclick="setCategory('Arquitetura', this)" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-[#00f0ff]/50 shrink-0 transition-all">Arquitetura</button>
+                <button type="button" data-category="Infra & Negócios" onclick="setCategory('Infra & Negócios', this)" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-[#00f0ff]/50 shrink-0 transition-all">Infra & Negócios</button>
+                <button type="button" data-category="Banco de Dados" onclick="setCategory('Banco de Dados', this)" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-[#00f0ff]/50 shrink-0 transition-all">Banco de Dados</button>
+                <button type="button" data-category="Empreendedorismo" onclick="setCategory('Empreendedorismo', this)" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-[#00f0ff]/50 shrink-0 transition-all">Empreendedorismo</button>
+                <button type="button" data-category="Desenvolvimento" onclick="setCategory('Desenvolvimento', this)" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-[#00f0ff]/50 shrink-0 transition-all">Desenvolvimento</button>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <label for="sortSelect" class="text-[11px] text-slate-400">Ordenar:</label>
+                <select id="sortSelect" onchange="sortVideos(this.value)" class="bg-slate-900 text-slate-200 text-xs px-2.5 py-1.5 rounded-xl border border-slate-800 focus:outline-none focus:border-[#00f0ff]">
+                    <option value="default">Padrão</option>
+                    <option value="likes">Mais curtidos</option>
+                    <option value="comments">Mais comentados</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- Video Feed Container (Single Column) -->
+        <div id="videoFeed" class="space-y-10">
+
+            <!-- Video Card 0 (Novo: Preventiva PC Gamer) -->
+            <article class="video-card bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl hover:border-[#00f0ff]/40 transition-all duration-300"
+                     data-order="0"
+                     data-id="IF0PXt0bHCE"
+                     data-category="Hardware & Manutenção"
+                     data-title="dia de preventiva no meu pc gamer vamos deixar esse pc novinho limpeza deunainfogames hardware">
+                <div class="p-5 border-b border-slate-800/80 flex items-center justify-between gap-2">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-cyan-600 flex items-center justify-center text-white font-bold text-sm shadow">
+                            DU
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-200 text-sm sm:text-base">DEUnainfoGAMES</h3>
+                            <span class="text-xs text-slate-400 flex items-center gap-1"><i class="fa-regular fa-clock text-[10px]"></i> 23:55 • Novo no Feed</span>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-mono">Hardware & Manutenção</span>
+                </div>
+
+                <div class="px-5 pt-4">
+                    <h2 class="text-lg font-bold text-white mb-2 leading-snug">DIA DE PREVENTIVA NO MEU PC GAMER — vamos DEIXAR ESSE PC NOVINHO</h2>
+                    <p class="text-slate-300 text-sm mb-4 leading-relaxed">
+                        Limpeza preventiva completa em gabinete, ventoinhas, setup e monitores, com dicas práticas de soprador, pincéis, produtos de limpeza e montagem segura.
+                    </p>
+                </div>
+
+                <!-- Responsive YouTube Player -->
+                <div class="relative w-full pb-[56.25%] bg-black">
+                    <iframe class="absolute top-0 left-0 w-full h-full" src="https://www.youtube.com/embed/IF0PXt0bHCE" title="DIA DE PREVENTIVA NO MEU PC GAMER vamos DEIXAR ESSE PC NOVINHO" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" loading="lazy" allowfullscreen></iframe>
+                </div>
+
+                <!-- Action Bar -->
+                <div class="p-4 bg-slate-900/70 border-t border-slate-800 flex items-center justify-between text-slate-400 text-sm">
+                    <div class="flex items-center space-x-4">
+                        <button type="button" onclick="handleLike('IF0PXt0bHCE', this)" class="like-btn flex items-center space-x-1.5 hover:text-[#00f0ff] transition-colors group">
+                            <span class="w-8 h-8 rounded-lg bg-slate-800 group-hover:bg-[#00f0ff]/10 flex items-center justify-center transition-colors">
+                                <i class="fa-regular fa-thumbs-up"></i>
+                            </span>
+                            <span class="like-count font-medium text-xs">184</span>
+                        </button>
+                        <button type="button" onclick="handleFavorite('IF0PXt0bHCE', this)" class="fav-btn flex items-center space-x-1.5 hover:text-red-400 transition-colors group" title="Favoritar">
+                            <span class="w-8 h-8 rounded-lg bg-slate-800 group-hover:bg-red-500/10 flex items-center justify-center transition-colors">
+                                <i class="fa-regular fa-heart"></i>
+                            </span>
+                            <span class="fav-text text-xs font-medium hidden sm:inline">Salvar</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <a href="https://www.youtube.com/watch?v=IF0PXt0bHCE" target="_blank" rel="noopener noreferrer" class="text-xs text-slate-400 hover:text-red-400 transition-colors flex items-center gap-1" title="Abrir no YouTube">
+                            <i class="fa-brands fa-youtube"></i>
+                            <span class="hidden sm:inline">YouTube</span>
+                        </a>
+                        <button type="button" onclick="handleShare('https://www.youtube.com/watch?v=IF0PXt0bHCE')" class="flex items-center space-x-1.5 hover:text-[#00f0ff] transition-colors group">
+                            <span class="w-8 h-8 rounded-lg bg-slate-800 group-hover:bg-[#00f0ff]/10 flex items-center justify-center transition-colors">
+                                <i class="fa-solid fa-share-nodes"></i>
+                            </span>
+                            <span class="text-xs font-medium">Compartilhar</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Comments Section -->
+                <div class="p-4 bg-slate-950/80 border-t border-slate-800">
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
+                        <i class="fa-regular fa-comments text-[#00f0ff]"></i> Comentários (<span class="comment-count">0</span>)
+                    </h4>
+                    <div class="space-y-3 mb-4 comment-list"></div>
+                    <form onsubmit="addComment('IF0PXt0bHCE', event, this)" class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" placeholder="Seu nome (opcional)" maxlength="40"
+                            class="author-input sm:w-40 bg-slate-900 text-slate-200 px-3 py-2 rounded-xl text-xs border border-slate-700/80 focus:outline-none focus:border-[#00f0ff]">
+                        <input type="text" placeholder="Escreva um comentário..." required
+                            class="comment-input flex-grow bg-slate-900 text-slate-200 px-3 py-2 rounded-xl text-xs border border-slate-700/80 focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]">
+                        <button type="submit" class="px-4 py-2 bg-gradient-to-r from-[#00f0ff] to-[#0077ff] hover:opacity-90 text-black font-bold text-xs rounded-xl shadow-md transition-all">
+                            Enviar
+                        </button>
+                    </form>
+                </div>
+            </article>
+
+            <!-- Video Card 1 -->
+            <article class="video-card bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl hover:border-[#00f0ff]/40 transition-all duration-300"
+                     data-order="1"
+                     data-id="f0G9YDmZsl4"
+                     data-category="Arquitetura"
+                     data-title="como eu iniciaria um sistema do zero arquitetura desenvolvimento">
+                <div class="p-5 border-b border-slate-800/80 flex items-center justify-between gap-2">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-red-600 to-orange-600 flex items-center justify-center text-white font-bold text-sm shadow">
+                            DA
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-200 text-sm sm:text-base">O DEV AGUNIADO</h3>
+                            <span class="text-xs text-slate-400 flex items-center gap-1"><i class="fa-regular fa-calendar text-[10px]"></i> Vídeo Oficial</span>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-[#00f0ff]/10 border border-[#00f0ff]/30 text-[#00f0ff] text-xs font-mono">Arquitetura</span>
+                </div>
+
+                <div class="px-5 pt-4">
+                    <h2 class="text-lg font-bold text-white mb-2 leading-snug">Como eu iniciaria um sistema do zero</h2>
+                    <p class="text-slate-300 text-sm mb-4 leading-relaxed">
+                        Diretrizes essenciais, escolha de tecnologias, modelagem inicial e arquitetura para construir sistemas robustos e prontos para escalar.
+                    </p>
+                </div>
+
+                <div class="relative w-full pb-[56.25%] bg-black">
+                    <iframe class="absolute top-0 left-0 w-full h-full" src="https://www.youtube.com/embed/f0G9YDmZsl4" title="Como eu iniciaria um sistema do zero" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" loading="lazy" allowfullscreen></iframe>
+                </div>
+
+                <div class="p-4 bg-slate-900/70 border-t border-slate-800 flex items-center justify-between text-slate-400 text-sm">
+                    <div class="flex items-center space-x-4">
+                        <button type="button" onclick="handleLike('f0G9YDmZsl4', this)" class="like-btn flex items-center space-x-1.5 hover:text-[#00f0ff] transition-colors group">
+                            <span class="w-8 h-8 rounded-lg bg-slate-800 group-hover:bg-[#00f0ff]/10 flex items-center justify-center transition-colors">
+                                <i class="fa-regular fa-thumbs-up"></i>
+                            </span>
+                            <span class="like-count font-medium text-xs">142</span>
+                        </button>
+                        <button type="button" onclick="handleFavorite('f0G9YDmZsl4', this)" class="fav-btn flex items-center space-x-1.5 hover:text-red-400 transition-colors group" title="Favoritar">
+                            <span class="w-8 h-8 rounded-lg bg-slate-800 group-hover:bg-red-500/10 flex items-center justify-center transition-colors">
+                                <i class="fa-regular fa-heart"></i>
+                            </span>
+                            <span class="fav-text text-xs font-medium hidden sm:inline">Salvar</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <a href="https://www.youtube.com/watch?v=f0G9YDmZsl4" target="_blank" rel="noopener noreferrer" class="text-xs text-slate-400 hover:text-red-400 transition-colors flex items-center gap-1" title="Abrir no YouTube">
+                            <i class="fa-brands fa-youtube"></i>
+                            <span class="hidden sm:inline">YouTube</span>
+                        </a>
+                        <button type="button" onclick="handleShare('https://www.youtube.com/watch?v=f0G9YDmZsl4')" class="flex items-center space-x-1.5 hover:text-[#00f0ff] transition-colors group">
+                            <span class="w-8 h-8 rounded-lg bg-slate-800 group-hover:bg-[#00f0ff]/10 flex items-center justify-center transition-colors">
+                                <i class="fa-solid fa-share-nodes"></i>
+                            </span>
+                            <span class="text-xs font-medium">Compartilhar</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-slate-950/80 border-t border-slate-800">
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
+                        <i class="fa-regular fa-comments text-[#00f0ff]"></i> Comentários (<span class="comment-count">0</span>)
+                    </h4>
+                    <div class="space-y-3 mb-4 comment-list"></div>
+                    <form onsubmit="addComment('f0G9YDmZsl4', event, this)" class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" placeholder="Seu nome (opcional)" maxlength="40"
+                            class="author-input sm:w-40 bg-slate-900 text-slate-200 px-3 py-2 rounded-xl text-xs border border-slate-700/80 focus:outline-none focus:border-[#00f0ff]">
+                        <input type="text" placeholder="Escreva um comentário..." required
+                            class="comment-input flex-grow bg-slate-900 text-slate-200 px-3 py-2 rounded-xl text-xs border border-slate-700/80 focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]">
+                        <button type="submit" class="px-4 py-2 bg-gradient-to-r from-[#00f0ff] to-[#0077ff] hover:opacity-90 text-black font-bold text-xs rounded-xl shadow-md transition-all">
+                            Enviar
+                        </button>
+                    </form>
+                </div>
+            </article>
+
+            <!-- Video Card 2 -->
+            <article class="video-card bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl hover:border-[#00f0ff]/40 transition-all duration-300"
+                     data-order="2"
+                     data-id="Rwm0FIbvJ8o"
+                     data-category="Infra & Negócios"
+                     data-title="o que compensa mais tecnico ti atender clientes comuns corporativos ar tecnologia">
+                <div class="p-5 border-b border-slate-800/80 flex items-center justify-between gap-2">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white font-bold text-sm shadow">
+                            AR
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-200 text-sm sm:text-base">AR Tecnologia</h3>
+                            <span class="text-xs text-slate-400 flex items-center gap-1"><i class="fa-regular fa-calendar text-[10px]"></i> Vídeo Oficial</span>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-mono">Infra & Negócios</span>
+                </div>
+
+                <div class="px-5 pt-4">
+                    <h2 class="text-lg font-bold text-white mb-2 leading-snug">O que compensa mais? O Técnico em TI atender apenas Clientes Comuns ou apenas Clientes Corporativos?</h2>
+                    <p class="text-slate-300 text-sm mb-4 leading-relaxed">
+                        Análise aprofundada comparando margens de lucro, contratos B2B e atendimento avulso para técnicos de suporte e infraestrutura.
+                    </p>
+                </div>
+
+                <div class="relative w-full pb-[56.25%] bg-black">
+                    <iframe class="absolute top-0 left-0 w-full h-full" src="https://www.youtube.com/embed/Rwm0FIbvJ8o" title="O que compensa mais? O Técnico em TI..." frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" loading="lazy" allowfullscreen></iframe>
+                </div>
+
+                <div class="p-4 bg-slate-900/70 border-t border-slate-800 flex items-center justify-between text-slate-400 text-sm">
+                    <div class="flex items-center space-x-4">
+                        <button type="button" onclick="handleLike('Rwm0FIbvJ8o', this)" class="like-btn flex items-center space-x-1.5 hover:text-[#00f0ff] transition-colors group">
+                            <span class="w-8 h-8 rounded-lg bg-slate-800 group-hover:bg-[#00f0ff]/10 flex items-center justify-center transition-colors">
+                                <i class="fa-regular fa-thumbs-up"></i>
+                            </span>
+                            <span class="like-count font-medium text-xs">98</span>
+                        </button>
+                        <button type="button" onclick="handleFavorite('Rwm0FIbvJ8o', this)" class="fav-btn flex items-center space-x-1.5 hover:text-red-400 transition-colors group" title="Favoritar">
+                            <span class="w-8 h-8 rounded-lg bg-slate-800 group-hover:bg-red-500/10 flex items-center justify-center transition-colors">
+                                <i class="fa-regular fa-heart"></i>
+                            </span>
+                            <span class="fav-text text-xs font-medium hidden sm:inline">Salvar</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <a href="https://www.youtube.com/watch?v=Rwm0FIbvJ8o" target="_blank" rel="noopener noreferrer" class="text-xs text-slate-400 hover:text-red-400 transition-colors flex items-center gap-1" title="Abrir no YouTube">
+                            <i class="fa-brands fa-youtube"></i>
+                            <span class="hidden sm:inline">YouTube</span>
+                        </a>
+                        <button type="button" onclick="handleShare('https://www.youtube.com/watch?v=Rwm0FIbvJ8o')" class="flex items-center space-x-1.5 hover:text-[#00f0ff] transition-colors group">
+                            <span class="w-8 h-8 rounded-lg bg-slate-800 group-hover:bg-[#00f0ff]/10 flex items-center justify-center transition-colors">
+                                <i class="fa-solid fa-share-nodes"></i>
+                            </span>
+                            <span class="text-xs font-medium">Compartilhar</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-slate-950/80 border-t border-slate-800">
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
+                        <i class="fa-regular fa-comments text-[#00f0ff]"></i> Comentários (<span class="comment-count">0</span>)
+                    </h4>
+                    <div class="space-y-3 mb-4 comment-list"></div>
+                    <form onsubmit="addComment('Rwm0FIbvJ8o', event, this)" class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" placeholder="Seu nome (opcional)" maxlength="40"
+                            class="author-input sm:w-40 bg-slate-900 text-slate-200 px-3 py-2 rounded-xl text-xs border border-slate-700/80 focus:outline-none focus:border-[#00f0ff]">
+                        <input type="text" placeholder="Escreva um comentário..." required
+                            class="comment-input flex-grow bg-slate-900 text-slate-200 px-3 py-2 rounded-xl text-xs border border-slate-700/80 focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]">
+                        <button type="submit" class="px-4 py-2 bg-gradient-to-r from-[#00f0ff] to-[#0077ff] hover:opacity-90 text-black font-bold text-xs rounded-xl shadow-md transition-all">
+                            Enviar
+                        </button>
+                    </form>
+                </div>
+            </article>
+
+            <!-- Video Card 3 -->
+            <article class="video-card bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl hover:border-[#00f0ff]/40 transition-all duration-300"
+                     data-order="3"
+                     data-id="W374RVnZlkQ"
+                     data-category="Banco de Dados"
+                     data-title="mysql backup restore banco de dados ramoninftec">
+                <div class="p-5 border-b border-slate-800/80 flex items-center justify-between gap-2">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-cyan-600 to-blue-700 flex items-center justify-center text-white font-bold text-sm shadow">
+                            RI
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-200 text-sm sm:text-base">ramoninftec</h3>
+                            <span class="text-xs text-slate-400 flex items-center gap-1"><i class="fa-regular fa-calendar text-[10px]"></i> Vídeo Oficial</span>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-[#00f0ff]/10 border border-[#00f0ff]/30 text-[#00f0ff] text-xs font-mono">Banco de Dados</span>
+                </div>
+
+                <div class="px-5 pt-4">
+                    <h2 class="text-lg font-bold text-white mb-2 leading-snug">mysql backup restore</h2>
+                    <p class="text-slate-300 text-sm mb-4 leading-relaxed">
+                        Guia prático e direto sobre como realizar backups completos, exportação segura e restauração rápida de bancos de dados MySQL via linha de comando.
+                    </p>
+                </div>
+
+                <div class="relative w-full pb-[56.25%] bg-black">
+                    <iframe class="absolute top-0 left-0 w-full h-full" src="https://www.youtube.com/embed/W374RVnZlkQ" title="mysql backup restore" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" loading="lazy" allowfullscreen></iframe>
+                </div>
+
+                <div class="p-4 bg-slate-900/70 border-t border-slate-800 flex items-center justify-between text-slate-400 text-sm">
+                    <div class="flex items-center space-x-4">
+                        <button type="button" onclick="handleLike('W374RVnZlkQ', this)" class="like-btn flex items-center space-x-1.5 hover:text-[#00f0ff] transition-colors group">
+                            <span class="w-8 h-8 rounded-lg bg-slate-800 group-hover:bg-[#00f0ff]/10 flex items-center justify-center transition-colors">
+                                <i class="fa-regular fa-thumbs-up"></i>
+                            </span>
+                            <span class="like-count font-medium text-xs">215</span>
+                        </button>
+                        <button type="button" onclick="handleFavorite('W374RVnZlkQ', this)" class="fav-btn flex items-center space-x-1.5 hover:text-red-400 transition-colors group" title="Favoritar">
+                            <span class="w-8 h-8 rounded-lg bg-slate-800 group-hover:bg-red-500/10 flex items-center justify-center transition-colors">
+                                <i class="fa-regular fa-heart"></i>
+                            </span>
+                            <span class="fav-text text-xs font-medium hidden sm:inline">Salvar</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <a href="https://www.youtube.com/watch?v=W374RVnZlkQ" target="_blank" rel="noopener noreferrer" class="text-xs text-slate-400 hover:text-red-400 transition-colors flex items-center gap-1" title="Abrir no YouTube">
+                            <i class="fa-brands fa-youtube"></i>
+                            <span class="hidden sm:inline">YouTube</span>
+                        </a>
+                        <button type="button" onclick="handleShare('https://www.youtube.com/watch?v=W374RVnZlkQ')" class="flex items-center space-x-1.5 hover:text-[#00f0ff] transition-colors group">
+                            <span class="w-8 h-8 rounded-lg bg-slate-800 group-hover:bg-[#00f0ff]/10 flex items-center justify-center transition-colors">
+                                <i class="fa-solid fa-share-nodes"></i>
+                            </span>
+                            <span class="text-xs font-medium">Compartilhar</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-slate-950/80 border-t border-slate-800">
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
+                        <i class="fa-regular fa-comments text-[#00f0ff]"></i> Comentários (<span class="comment-count">0</span>)
+                    </h4>
+                    <div class="space-y-3 mb-4 comment-list"></div>
+                    <form onsubmit="addComment('W374RVnZlkQ', event, this)" class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" placeholder="Seu nome (opcional)" maxlength="40"
+                            class="author-input sm:w-40 bg-slate-900 text-slate-200 px-3 py-2 rounded-xl text-xs border border-slate-700/80 focus:outline-none focus:border-[#00f0ff]">
+                        <input type="text" placeholder="Escreva um comentário..." required
+                            class="comment-input flex-grow bg-slate-900 text-slate-200 px-3 py-2 rounded-xl text-xs border border-slate-700/80 focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]">
+                        <button type="submit" class="px-4 py-2 bg-gradient-to-r from-[#00f0ff] to-[#0077ff] hover:opacity-90 text-black font-bold text-xs rounded-xl shadow-md transition-all">
+                            Enviar
+                        </button>
+                    </form>
+                </div>
+            </article>
+
+            <!-- Video Card 4 -->
+            <article class="video-card bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl hover:border-[#00f0ff]/40 transition-all duration-300"
+                     data-order="4"
+                     data-id="zAYl6RHlizA"
+                     data-category="Empreendedorismo"
+                     data-title="faturando alto com 2 saas rodando no meu quarto o dev aguniado">
+                <div class="p-5 border-b border-slate-800/80 flex items-center justify-between gap-2">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-red-600 to-orange-600 flex items-center justify-center text-white font-bold text-sm shadow">
+                            DA
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-200 text-sm sm:text-base">O DEV AGUNIADO</h3>
+                            <span class="text-xs text-slate-400 flex items-center gap-1"><i class="fa-regular fa-calendar text-[10px]"></i> Vídeo Oficial</span>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-[#00f0ff]/10 border border-[#00f0ff]/30 text-[#00f0ff] text-xs font-mono">Empreendedorismo</span>
+                </div>
+
+                <div class="px-5 pt-4">
+                    <h2 class="text-lg font-bold text-white mb-2 leading-snug">Faturando alto com 2 SaaS rodando no meu quarto</h2>
+                    <p class="text-slate-300 text-sm mb-4 leading-relaxed">
+                        Bastidores do desenvolvimento, validação de mercado e estratégias de monetização de softwares como serviço criados em casa.
+                    </p>
+                </div>
+
+                <div class="relative w-full pb-[56.25%] bg-black">
+                    <iframe class="absolute top-0 left-0 w-full h-full" src="https://www.youtube.com/embed/zAYl6RHlizA" title="Faturando alto com 2 SaaS rodando no meu quarto" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" loading="lazy" allowfullscreen></iframe>
+                </div>
+
+                <div class="p-4 bg-slate-900/70 border-t border-slate-800 flex items-center justify-between text-slate-400 text-sm">
+                    <div class="flex items-center space-x-4">
+                        <button type="button" onclick="handleLike('zAYl6RHlizA', this)" class="like-btn flex items-center space-x-1.5 hover:text-[#00f0ff] transition-colors group">
+                            <span class="w-8 h-8 rounded-lg bg-slate-800 group-hover:bg-[#00f0ff]/10 flex items-center justify-center transition-colors">
+                                <i class="fa-regular fa-thumbs-up"></i>
+                            </span>
+                            <span class="like-count font-medium text-xs">310</span>
+                        </button>
+                        <button type="button" onclick="handleFavorite('zAYl6RHlizA', this)" class="fav-btn flex items-center space-x-1.5 hover:text-red-400 transition-colors group" title="Favoritar">
+                            <span class="w-8 h-8 rounded-lg bg-slate-800 group-hover:bg-red-500/10 flex items-center justify-center transition-colors">
+                                <i class="fa-regular fa-heart"></i>
+                            </span>
+                            <span class="fav-text text-xs font-medium hidden sm:inline">Salvar</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <a href="https://www.youtube.com/watch?v=zAYl6RHlizA" target="_blank" rel="noopener noreferrer" class="text-xs text-slate-400 hover:text-red-400 transition-colors flex items-center gap-1" title="Abrir no YouTube">
+                            <i class="fa-brands fa-youtube"></i>
+                            <span class="hidden sm:inline">YouTube</span>
+                        </a>
+                        <button type="button" onclick="handleShare('https://www.youtube.com/watch?v=zAYl6RHlizA')" class="flex items-center space-x-1.5 hover:text-[#00f0ff] transition-colors group">
+                            <span class="w-8 h-8 rounded-lg bg-slate-800 group-hover:bg-[#00f0ff]/10 flex items-center justify-center transition-colors">
+                                <i class="fa-solid fa-share-nodes"></i>
+                            </span>
+                            <span class="text-xs font-medium">Compartilhar</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-slate-950/80 border-t border-slate-800">
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
+                        <i class="fa-regular fa-comments text-[#00f0ff]"></i> Comentários (<span class="comment-count">0</span>)
+                    </h4>
+                    <div class="space-y-3 mb-4 comment-list"></div>
+                    <form onsubmit="addComment('zAYl6RHlizA', event, this)" class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" placeholder="Seu nome (opcional)" maxlength="40"
+                            class="author-input sm:w-40 bg-slate-900 text-slate-200 px-3 py-2 rounded-xl text-xs border border-slate-700/80 focus:outline-none focus:border-[#00f0ff]">
+                        <input type="text" placeholder="Escreva um comentário..." required
+                            class="comment-input flex-grow bg-slate-900 text-slate-200 px-3 py-2 rounded-xl text-xs border border-slate-700/80 focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]">
+                        <button type="submit" class="px-4 py-2 bg-gradient-to-r from-[#00f0ff] to-[#0077ff] hover:opacity-90 text-black font-bold text-xs rounded-xl shadow-md transition-all">
+                            Enviar
+                        </button>
+                    </form>
+                </div>
+            </article>
+
+            <!-- Video Card 5 -->
+            <article class="video-card bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl hover:border-[#00f0ff]/40 transition-all duration-300"
+                     data-order="5"
+                     data-id="uGvQLhtYYuo"
+                     data-category="Desenvolvimento"
+                     data-title="um pouco dos meus desenvolvimento sistemas saas php mysql debian ramoninftec">
+                <div class="p-5 border-b border-slate-800/80 flex items-center justify-between gap-2">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-cyan-600 to-blue-700 flex items-center justify-center text-white font-bold text-sm shadow">
+                            RI
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-200 text-sm sm:text-base">ramoninftec</h3>
+                            <span class="text-xs text-slate-400 flex items-center gap-1"><i class="fa-regular fa-calendar text-[10px]"></i> Vídeo Oficial</span>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-[#00f0ff]/10 border border-[#00f0ff]/30 text-[#00f0ff] text-xs font-mono">Desenvolvimento</span>
+                </div>
+
+                <div class="px-5 pt-4">
+                    <h2 class="text-lg font-bold text-white mb-2 leading-snug">Um pouco dos meus desenvolvimento</h2>
+                    <p class="text-slate-300 text-sm mb-4 leading-relaxed">
+                        Demonstração prática de aplicações e sistemas SaaS em desenvolvimento local no Debian 13, incluindo gestão de clientes, ordens de serviço e manutenção com PHP e MySQL.
+                    </p>
+                </div>
+
+                <div class="relative w-full pb-[56.25%] bg-black">
+                    <iframe class="absolute top-0 left-0 w-full h-full" src="https://www.youtube.com/embed/uGvQLhtYYuo" title="Um pouco dos meus desenvolvimento" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" loading="lazy" allowfullscreen></iframe>
+                </div>
+
+                <div class="p-4 bg-slate-900/70 border-t border-slate-800 flex items-center justify-between text-slate-400 text-sm">
+                    <div class="flex items-center space-x-4">
+                        <button type="button" onclick="handleLike('uGvQLhtYYuo', this)" class="like-btn flex items-center space-x-1.5 hover:text-[#00f0ff] transition-colors group">
+                            <span class="w-8 h-8 rounded-lg bg-slate-800 group-hover:bg-[#00f0ff]/10 flex items-center justify-center transition-colors">
+                                <i class="fa-regular fa-thumbs-up"></i>
+                            </span>
+                            <span class="like-count font-medium text-xs">0</span>
+                        </button>
+                        <button type="button" onclick="handleFavorite('uGvQLhtYYuo', this)" class="fav-btn flex items-center space-x-1.5 hover:text-red-400 transition-colors group" title="Favoritar">
+                            <span class="w-8 h-8 rounded-lg bg-slate-800 group-hover:bg-red-500/10 flex items-center justify-center transition-colors">
+                                <i class="fa-regular fa-heart"></i>
+                            </span>
+                            <span class="fav-text text-xs font-medium hidden sm:inline">Salvar</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <a href="https://www.youtube.com/watch?v=uGvQLhtYYuo" target="_blank" rel="noopener noreferrer" class="text-xs text-slate-400 hover:text-red-400 transition-colors flex items-center gap-1" title="Abrir no YouTube">
+                            <i class="fa-brands fa-youtube"></i>
+                            <span class="hidden sm:inline">YouTube</span>
+                        </a>
+                        <button type="button" onclick="handleShare('https://www.youtube.com/watch?v=uGvQLhtYYuo')" class="flex items-center space-x-1.5 hover:text-[#00f0ff] transition-colors group">
+                            <span class="w-8 h-8 rounded-lg bg-slate-800 group-hover:bg-[#00f0ff]/10 flex items-center justify-center transition-colors">
+                                <i class="fa-solid fa-share-nodes"></i>
+                            </span>
+                            <span class="text-xs font-medium">Compartilhar</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-slate-950/80 border-t border-slate-800">
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
+                        <i class="fa-regular fa-comments text-[#00f0ff]"></i> Comentários (<span class="comment-count">0</span>)
+                    </h4>
+                    <div class="space-y-3 mb-4 comment-list"></div>
+                    <form onsubmit="addComment('uGvQLhtYYuo', event, this)" class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" placeholder="Seu nome (opcional)" maxlength="40"
+                            class="author-input sm:w-40 bg-slate-900 text-slate-200 px-3 py-2 rounded-xl text-xs border border-slate-700/80 focus:outline-none focus:border-[#00f0ff]">
+                        <input type="text" placeholder="Escreva um comentário..." required
+                            class="comment-input flex-grow bg-slate-900 text-slate-200 px-3 py-2 rounded-xl text-xs border border-slate-700/80 focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]">
+                        <button type="submit" class="px-4 py-2 bg-gradient-to-r from-[#00f0ff] to-[#0077ff] hover:opacity-90 text-black font-bold text-xs rounded-xl shadow-md transition-all">
+                            Enviar
+                        </button>
+                    </form>
+                </div>
+            </article>
+
+        </div>
+
+        <!-- No Results Message -->
+        <div id="noResults" class="hidden text-center py-16 bg-slate-900/50 border border-slate-800 rounded-2xl mt-6">
+            <i class="fa-solid fa-triangle-exclamation text-4xl text-[#00f0ff] mb-3"></i>
+            <h3 class="text-lg font-semibold text-white">Nenhum vídeo encontrado</h3>
+            <p class="text-slate-400 text-sm mt-1">Tente outro termo, categoria ou clique em <button type="button" onclick="resetHome()" class="text-[#00f0ff] underline">Limpar filtros</button>.</p>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 bg-slate-950/90 mt-12 py-8 text-center text-xs text-slate-500">
+        <div class="max-w-4xl mx-auto px-4 space-y-4">
+            <div class="flex items-center justify-center space-x-2">
+                <div class="w-6 h-6 rounded-lg bg-gradient-to-tr from-[#00f0ff] to-[#0077ff] flex items-center justify-center text-black text-xs font-bold">
+                    <i class="fa-solid fa-terminal"></i>
+                </div>
+                <span class="font-bold text-slate-300 text-sm">RamonInfTec</span>
+            </div>
+            <p>Tecnologia, Inovação e Soluções em TI. Todos os direitos reservados &copy; 2026.</p>
+            <div class="flex justify-center space-x-4 text-slate-400">
+                <a href="https://www.youtube.com/@ramoninftec" target="_blank" rel="noopener noreferrer" class="hover:text-[#00f0ff] transition-colors"><i class="fa-brands fa-youtube text-base"></i></a>
+                <a href="https://www.linkedin.com/in/ivensramon/" target="_blank" rel="noopener noreferrer" class="hover:text-[#00f0ff] transition-colors"><i class="fa-brands fa-linkedin text-base"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Interactive Logic with LocalStorage -->
+    <script>
+        let activeCategory = 'all';
+        let onlyFavorites = false;
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const borderClass = type === 'success' ? 'border-[#00f0ff]/50' : 'border-red-500/50';
+            const iconClass = type === 'success' ? 'fa-circle-check text-[#00f0ff]' : 'fa-circle-exclamation text-red-400';
+
+            toast.className = `pointer-events-auto flex items-center space-x-3 px-4 py-3 rounded-xl border bg-slate-900 ${borderClass} shadow-2xl backdrop-blur-md transition-all duration-300 translate-y-5 opacity-0`;
+            toast.innerHTML = `
+                <i class="fa-solid ${iconClass} text-lg"></i>
+                <span class="text-xs font-medium text-slate-200">${escapeHtml(message)}</span>
+            `;
+
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.remove('translate-y-5', 'opacity-0'), 10);
+            setTimeout(() => {
+                toast.classList.add('translate-y-5', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function updateFavBadge() {
+            const cards = document.querySelectorAll('.video-card');
+            let favCount = 0;
+            cards.forEach(card => {
+                const videoId = card.getAttribute('data-id');
+                if (localStorage.getItem(`ramoninftec_fav_${videoId}`) === 'true') favCount++;
+            });
+            document.getElementById('favBadge').textContent = favCount;
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('searchMobileInput').value = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            applyFilters();
+        }
+
+        function resetHome(event) {
+            if (event) event.preventDefault();
+            onlyFavorites = false;
+            const favBtn = document.getElementById('favFilterBtn');
+            favBtn.classList.remove('border-red-500', 'text-red-400');
+            favBtn.querySelector('i').className = 'fa-regular fa-heart text-xs';
+
+            const allBtn = document.querySelector('.cat-btn[data-category="all"]');
+            if (allBtn) setCategory('all', allBtn);
+
+            document.getElementById('sortSelect').value = 'default';
+            sortVideos('default');
+            clearSearch();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast('Feed redefinido!');
+        }
+
+        function setCategory(category, btn) {
+            activeCategory = category;
+            document.querySelectorAll('.cat-btn').forEach(b => {
+                b.className = 'cat-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-[#00f0ff]/50 shrink-0 transition-all';
+            });
+            btn.className = 'cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#00f0ff] text-black shrink-0 transition-all';
+            applyFilters();
+        }
+
+        function toggleFavOnly() {
+            onlyFavorites = !onlyFavorites;
+            const btn = document.getElementById('favFilterBtn');
+            const icon = btn.querySelector('i');
+            if (onlyFavorites) {
+                btn.classList.add('border-red-500', 'text-red-400');
+                icon.className = 'fa-solid fa-heart text-xs text-red-400';
+                showToast('Exibindo apenas favoritos.');
+            } else {
+                btn.classList.remove('border-red-500', 'text-red-400');
+                icon.className = 'fa-regular fa-heart text-xs';
+                showToast('Exibindo todos os vídeos.');
+            }
+            applyFilters();
+        }
+
+        function sortVideos(mode) {
+            const feed = document.getElementById('videoFeed');
+            const cards = Array.from(feed.querySelectorAll('.video-card'));
+
+            cards.sort((a, b) => {
+                if (mode === 'likes') {
+                    return parseInt(b.querySelector('.like-count').textContent) - parseInt(a.querySelector('.like-count').textContent);
+                }
+                if (mode === 'comments') {
+                    return parseInt(b.querySelector('.comment-count').textContent) - parseInt(a.querySelector('.comment-count').textContent);
+                }
+                return parseInt(a.getAttribute('data-order')) - parseInt(b.getAttribute('data-order'));
+            });
+
+            cards.forEach(card => feed.appendChild(card));
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const cards = document.querySelectorAll('.video-card');
+
+            cards.forEach(card => {
+                const videoId = card.getAttribute('data-id');
+
+                const savedLikes = localStorage.getItem(`ramoninftec_likes_${videoId}`);
+                const isLiked = localStorage.getItem(`ramoninftec_liked_${videoId}`) === 'true';
+                const likeBtn = card.querySelector('.like-btn');
+                const likeCountSpan = card.querySelector('.like-count');
+                const likeIcon = likeBtn.querySelector('i');
+
+                if (savedLikes !== null) likeCountSpan.textContent = savedLikes;
+                if (isLiked) {
+                    likeIcon.classList.remove('fa-regular');
+                    likeIcon.classList.add('fa-solid');
+                    likeIcon.style.color = '#00f0ff';
+                    likeCountSpan.style.color = '#00f0ff';
+                }
+
+                const isFav = localStorage.getItem(`ramoninftec_fav_${videoId}`) === 'true';
+                const favBtn = card.querySelector('.fav-btn');
+                const favIcon = favBtn.querySelector('i');
+                const favText = favBtn.querySelector('.fav-text');
+
+                if (isFav) {
+                    favIcon.classList.remove('fa-regular');
+                    favIcon.classList.add('fa-solid');
+                    favIcon.style.color = '#ef4444';
+                    if (favText) favText.textContent = 'Salvo';
+                }
+
+                renderComments(videoId, card);
+            });
+
+            updateFavBadge();
+        });
+
+        function handleLike(videoId, btn) {
+            const icon = btn.querySelector('i');
+            const countSpan = btn.querySelector('.like-count');
+            let count = parseInt(countSpan.textContent, 10) || 0;
+            let isLiked = localStorage.getItem(`ramoninftec_liked_${videoId}`) === 'true';
+
+            if (!isLiked) {
+                count += 1;
+                isLiked = true;
+                icon.classList.remove('fa-regular');
+                icon.classList.add('fa-solid');
+                icon.style.color = '#00f0ff';
+                countSpan.style.color = '#00f0ff';
+                showToast('Você curtiu este vídeo!');
+            } else {
+                count = Math.max(0, count - 1);
+                isLiked = false;
+                icon.classList.remove('fa-solid');
+                icon.classList.add('fa-regular');
+                icon.style.color = '';
+                countSpan.style.color = '';
+                showToast('Curtida removida.');
+            }
+
+            countSpan.textContent = count;
+            localStorage.setItem(`ramoninftec_likes_${videoId}`, count);
+            localStorage.setItem(`ramoninftec_liked_${videoId}`, isLiked);
+        }
+
+        function handleFavorite(videoId, btn) {
+            const icon = btn.querySelector('i');
+            const textSpan = btn.querySelector('.fav-text');
+            let isFav = localStorage.getItem(`ramoninftec_fav_${videoId}`) === 'true';
+            isFav = !isFav;
+
+            if (isFav) {
+                icon.classList.remove('fa-regular');
+                icon.classList.add('fa-solid');
+                icon.style.color = '#ef4444';
+                if (textSpan) textSpan.textContent = 'Salvo';
+                showToast('Vídeo adicionado aos favoritos!');
+            } else {
+                icon.classList.remove('fa-solid');
+                icon.classList.add('fa-regular');
+                icon.style.color = '';
+                if (textSpan) textSpan.textContent = 'Salvar';
+                showToast('Vídeo removido dos favoritos.');
+            }
+
+            localStorage.setItem(`ramoninftec_fav_${videoId}`, isFav);
+            updateFavBadge();
+            if (onlyFavorites) applyFilters();
+        }
+
+        function handleShare(url) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url)
+                    .then(() => showToast('Link copiado para a área de transferência!'))
+                    .catch(() => fallbackCopy(url));
+            } else {
+                fallbackCopy(url);
+            }
+        }
+
+        function fallbackCopy(url) {
+            const textArea = document.createElement('textarea');
+            textArea.value = url;
+            textArea.style.position = 'fixed';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Link copiado para a área de transferência!');
+            } catch (err) {
+                showToast('Não foi possível copiar o link.', 'error');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function renderComments(videoId, card) {
+            const commentList = card.querySelector('.comment-list');
+            const countSpan = card.querySelector('.comment-count');
+            const comments = JSON.parse(localStorage.getItem(`ramoninftec_comments_${videoId}`)) || [];
+
+            commentList.innerHTML = '';
+            countSpan.textContent = comments.length;
+
+            if (comments.length === 0) {
+                commentList.innerHTML = `<p class="text-[11px] text-slate-500 italic">Nenhum comentário ainda. Seja o primeiro a comentar!</p>`;
+                return;
+            }
+
+            comments.forEach((c, idx) => {
+                const div = document.createElement('div');
+                div.className = 'bg-slate-900/80 p-3 rounded-xl border border-slate-800 text-xs';
+                div.innerHTML = `
+                    <div class="flex items-center justify-between mb-1 gap-2">
+                        <span class="font-semibold text-[#00f0ff]">${escapeHtml(c.author)}</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] text-slate-500">${escapeHtml(c.date)}</span>
+                            <button type="button" onclick="deleteComment('${videoId}', ${idx}, this)" class="text-slate-500 hover:text-red-400" title="Excluir comentário">
+                                <i class="fa-solid fa-trash-can text-[10px]"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-slate-300">${escapeHtml(c.text)}</p>
+                `;
+                commentList.appendChild(div);
+            });
+        }
+
+        function addComment(videoId, event, form) {
+            event.preventDefault();
+            const authorInput = form.querySelector('.author-input');
+            const commentInput = form.querySelector('.comment-input');
+            const author = (authorInput.value || '').trim() || 'Visitante Tech';
+            const text = commentInput.value.trim();
+            if (!text) return;
+
+            const card = form.closest('article');
+            const comments = JSON.parse(localStorage.getItem(`ramoninftec_comments_${videoId}`)) || [];
+
+            comments.unshift({
+                author,
+                text,
+                date: new Date().toLocaleDateString('pt-BR')
+            });
+
+            localStorage.setItem(`ramoninftec_comments_${videoId}`, JSON.stringify(comments));
+            commentInput.value = '';
+            renderComments(videoId, card);
+            showToast('Comentário publicado com sucesso!');
+        }
+
+        function deleteComment(videoId, index, btn) {
+            const card = btn.closest('article');
+            const comments = JSON.parse(localStorage.getItem(`ramoninftec_comments_${videoId}`)) || [];
+            comments.splice(index, 1);
+            localStorage.setItem(`ramoninftec_comments_${videoId}`, JSON.stringify(comments));
+            renderComments(videoId, card);
+            showToast('Comentário removido.');
+        }
+
+        function escapeHtml(text) {
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return String(text).replace(/[&<>"']/g, m => map[m]);
+        }
+
+        function applyFilters() {
+            const term = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+            const clearBtn = document.getElementById('clearSearchBtn');
+            clearBtn.classList.toggle('hidden', term.length === 0);
+
+            const cards = document.querySelectorAll('.video-card');
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const videoId = card.getAttribute('data-id');
+                const category = card.getAttribute('data-category') || '';
+                const searchData = card.getAttribute('data-title') || '';
+                const titleText = card.querySelector('h2').textContent.toLowerCase();
+                const descText = card.querySelector('p').textContent.toLowerCase();
+                const isFav = localStorage.getItem(`ramoninftec_fav_${videoId}`) === 'true';
+
+                const matchSearch = !term || searchData.includes(term) || titleText.includes(term) || descText.includes(term);
+                const matchCategory = activeCategory === 'all' || category === activeCategory;
+                const matchFav = !onlyFavorites || isFav;
+
+                if (matchSearch && matchCategory && matchFav) {
+                    card.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            document.getElementById('noResults').classList.toggle('hidden', visibleCount > 0);
+        }
+
+        function exportLocalData() {
+            const payload = {};
+            Object.keys(localStorage).forEach(key => {
+                if (key.startsWith('ramoninftec_')) payload[key] = localStorage.getItem(key);
+            });
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'ramoninftec-blog-backup.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup JSON exportado!');
+        }
+
+        function importLocalData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = JSON.parse(reader.result);
+                    Object.entries(data).forEach(([key, val]) => {
+                        if (key.startsWith('ramoninftec_')) localStorage.setItem(key, String(val));
+                    });
+                    showToast('Backup importado! Recarregando...');
+                    setTimeout(() => location.reload(), 800);
+                } catch (e) {
+                    showToast('Arquivo JSON inválido.', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        document.getElementById('searchInput').addEventListener('input', e => {
+            document.getElementById('searchMobileInput').value = e.target.value;
+            applyFilters();
+        });
+
+        document.getElementById('searchMobileInput').addEventListener('input', e => {
+            document.getElementById('searchInput').value = e.target.value;
+            applyFilters();
+        });
+
+        document.addEventListener('keydown', e => {
+            if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+                e.preventDefault();
+                document.getElementById('searchInput').focus();
+            }
+            if (e.key === 'Escape' && document.activeElement.id === 'searchInput') {
+                clearSearch();
+            }
+        });
+    </script>
+</body>
+</html>
